@@ -1,0 +1,9 @@
+﻿file_name,rows,columns,missing_values,duplicate_rows,positive_infinity,negative_infinity,memory_mb,label_count,labels
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,225745,79,4,2633,64,0,137.11,2,"{'DDoS': 128027, 'BENIGN': 97718}"
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,286467,79,15,72353,727,0,174.6,2,"{'PortScan': 158930, 'BENIGN': 127537}"
+Friday-WorkingHours-Morning.pcap_ISCX.csv,191033,79,28,6888,216,0,116.23,2,"{'BENIGN': 189067, 'Bot': 1966}"
+Monday-WorkingHours.pcap_ISCX.csv,529918,79,64,26935,810,0,322.43,1,{'BENIGN': 529918}
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,288602,79,18,35630,396,0,175.6,2,"{'BENIGN': 288566, 'Infiltration': 36}"
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,170366,79,20,6066,250,0,103.69,4,"{'BENIGN': 168186, 'Web Attack � Brute Force': 1507, 'Web Attack � XSS': 652, 'Web Attack � Sql Injection': 21}"
+Tuesday-WorkingHours.pcap_ISCX.csv,445909,79,201,24065,327,0,271.38,3,"{'BENIGN': 432074, 'FTP-Patator': 7938, 'SSH-Patator': 5897}"
+Wednesday-workingHours.pcap_ISCX.csv,692703,79,1008,81909,1586,0,422.07,6,"{'BENIGN': 440031, 'DoS Hulk': 231073, 'DoS GoldenEye': 10293, 'DoS slowloris': 5796, 'DoS Slowhttptest': 5499, 'Heartbleed': 11}"
