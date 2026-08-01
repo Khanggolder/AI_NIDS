@@ -1,0 +1,13 @@
+﻿metric,value
+rows_raw,2830743
+rows_after_nan_or_infinite,2827876
+rows_after_suspicious_negative,2824951
+rows_after_binary_label_conflict,2818285
+rows_final_after_exact_duplicate,2516489
+removed_nan_or_infinite,2867
+removed_suspicious_negative,2925
+removed_binary_label_conflict,6666
+removed_exact_duplicate_binary,301796
+binary_conflict_vector_count,697
+fwd_header_duplicate_equal,True
+dropped_columns,Bwd Avg Bulk Rate|Bwd Avg Bytes/Bulk|Bwd Avg Packets/Bulk|Bwd PSH Flags|Bwd URG Flags|Fwd Avg Bulk Rate|Fwd Avg Bytes/Bulk|Fwd Avg Packets/Bulk|Fwd Header Length.1

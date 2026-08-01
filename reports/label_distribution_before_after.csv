@@ -1,0 +1,31 @@
+﻿stage,Label,BinaryLabel,rows
+before,BENIGN,0,2273097
+before,Bot,1,1966
+before,DDoS,1,128027
+before,DoS GoldenEye,1,10293
+before,DoS Hulk,1,231073
+before,DoS Slowhttptest,1,5499
+before,DoS slowloris,1,5796
+before,FTP-Patator,1,7938
+before,Heartbleed,1,11
+before,Infiltration,1,36
+before,PortScan,1,158930
+before,SSH-Patator,1,5897
+before,Web Attack - Brute Force,1,1507
+before,Web Attack - Sql Injection,1,21
+before,Web Attack - XSS,1,652
+after,BENIGN,0,2091638
+after,Bot,1,1948
+after,DDoS,1,127992
+after,DoS GoldenEye,1,10281
+after,DoS Hulk,1,172559
+after,DoS Slowhttptest,1,5228
+after,DoS slowloris,1,5384
+after,FTP-Patator,1,5927
+after,Heartbleed,1,7
+after,Infiltration,1,35
+after,PortScan,1,90130
+after,SSH-Patator,1,3217
+after,Web Attack - Brute Force,1,1470
+after,Web Attack - Sql Injection,1,21
+after,Web Attack - XSS,1,652

@@ -1,0 +1,31 @@
+﻿reason,Label,BinaryLabel,rows
+binary_label_conflict,BENIGN,0,733
+binary_label_conflict,DDoS,1,6
+binary_label_conflict,DoS Hulk,1,4873
+binary_label_conflict,DoS slowloris,1,1
+binary_label_conflict,PortScan,1,1053
+exact_duplicate_binary,BENIGN,0,176218
+exact_duplicate_binary,Bot,1,8
+exact_duplicate_binary,DDoS,1,8
+exact_duplicate_binary,DoS GoldenEye,1,7
+exact_duplicate_binary,DoS Hulk,1,52533
+exact_duplicate_binary,DoS Slowhttptest,1,271
+exact_duplicate_binary,DoS slowloris,1,411
+exact_duplicate_binary,FTP-Patator,1,2004
+exact_duplicate_binary,PortScan,1,67621
+exact_duplicate_binary,SSH-Patator,1,2678
+exact_duplicate_binary,Web Attack - Brute Force,1,37
+nan_or_infinite,BENIGN,0,1777
+nan_or_infinite,Bot,1,10
+nan_or_infinite,DDoS,1,2
+nan_or_infinite,DoS Hulk,1,949
+nan_or_infinite,FTP-Patator,1,3
+nan_or_infinite,PortScan,1,126
+suspicious_negative,BENIGN,0,2731
+suspicious_negative,DDoS,1,19
+suspicious_negative,DoS GoldenEye,1,5
+suspicious_negative,DoS Hulk,1,159
+suspicious_negative,FTP-Patator,1,4
+suspicious_negative,Heartbleed,1,4
+suspicious_negative,Infiltration,1,1
+suspicious_negative,SSH-Patator,1,2
