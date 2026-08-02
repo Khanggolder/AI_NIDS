@@ -32,3 +32,6 @@ models/*
 .DS_Store
 Thumbs.db
 
+
+# Keep lightweight HGB metadata for reproducibility
+!models/hist_gradient_boosting_baseline_metadata.json
