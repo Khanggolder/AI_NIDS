@@ -1,0 +1,3 @@
+﻿model,TN,FP,FN,TP
+dummy_majority,313746,0,63727,0
+sgd_logistic,312808,938,26908,36819

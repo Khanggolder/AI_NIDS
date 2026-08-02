@@ -23,9 +23,12 @@ data/processed/*
 # Model đã huấn luyện
 models/*
 !models/.gitkeep
+# Keep lightweight model metadata for reproducibility
+!models/sgd_logistic_baseline_metadata.json
 
 # Temporary files
 *.log
 *.tmp
 .DS_Store
 Thumbs.db
+
