@@ -1,0 +1,9 @@
+holdout_source,holdout_rows,holdout_benign_rows,holdout_attack_rows,supports_binary_metrics,attack_label_count,seen_attack_label_count,unseen_attack_label_count,seen_attack_rows,unseen_attack_rows,remaining_train_rows,remaining_benign_rows,remaining_attack_rows,eligible_for_hgb_holdout
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,155974,66366,89608,True,1,0,1,0,89608,1605568,1397780,207788,True
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,148031,84976,63055,True,1,0,1,0,63055,1613511,1379170,234341,True
+Friday-WorkingHours-Morning.pcap_ISCX.csv,126034,124675,1359,True,1,0,1,0,1359,1635508,1339471,296037,True
+Monday-WorkingHours.pcap_ISCX.csv,351409,351409,0,False,0,0,0,0,0,1410133,1112737,297396,True
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,171258,171233,25,True,1,0,1,0,25,1590284,1292913,297371,True
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,109413,107925,1488,True,3,0,3,0,1488,1652129,1356221,295908,True
+Tuesday-WorkingHours.pcap_ISCX.csv,286935,280485,6450,True,2,0,2,0,6450,1474607,1183661,290946,True
+Wednesday-workingHours.pcap_ISCX.csv,412488,277077,135411,True,5,0,5,0,135411,1349054,1187069,161985,True

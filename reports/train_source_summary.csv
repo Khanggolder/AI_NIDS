@@ -1,0 +1,9 @@
+SourceFile,rows,percentage_of_train,benign_rows,attack_rows,benign_percentage,attack_percentage,unique_labels,unique_attack_labels,has_benign,has_attack,supports_binary_metrics
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,155974,8.854401427839926,66366,89608,42.54939925885083,57.45060074114916,2,1,True,True,True
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,148031,8.40348966984608,84976,63055,57.40419236511271,42.59580763488729,2,1,True,True,True
+Friday-WorkingHours-Morning.pcap_ISCX.csv,126034,7.154754186956655,124675,1359,98.92171953599822,1.0782804640017774,2,1,True,True,True
+Monday-WorkingHours.pcap_ISCX.csv,351409,19.9489424606396,351409,0,100.0,0.0,1,0,True,False,False
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,171258,9.722050339986216,171233,25,99.98540214179775,0.014597858202244568,2,1,True,True,True
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,109413,6.211205863953286,107925,1488,98.64001535466535,1.3599846453346494,4,3,True,True,True
+Tuesday-WorkingHours.pcap_ISCX.csv,286935,16.28885374291388,280485,6450,97.75210413508286,2.2478958649171417,3,2,True,True,True
+Wednesday-workingHours.pcap_ISCX.csv,412488,23.41630230786436,277077,135411,67.17213591668121,32.82786408331879,6,5,True,True,True

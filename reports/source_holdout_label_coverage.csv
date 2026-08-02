@@ -1,0 +1,23 @@
+holdout_source,Label,BinaryLabel,holdout_rows,label_rows_in_remaining_sources,seen_in_remaining_sources,coverage_type
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,BENIGN,0,66366,1397780,True,benign
+Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,DDoS,1,89608,0,False,unseen_attack
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,BENIGN,0,84976,1379170,True,benign
+Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,PortScan,1,63055,0,False,unseen_attack
+Friday-WorkingHours-Morning.pcap_ISCX.csv,BENIGN,0,124675,1339471,True,benign
+Friday-WorkingHours-Morning.pcap_ISCX.csv,Bot,1,1359,0,False,unseen_attack
+Monday-WorkingHours.pcap_ISCX.csv,BENIGN,0,351409,1112737,True,benign
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,BENIGN,0,171233,1292913,True,benign
+Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,Infiltration,1,25,0,False,unseen_attack
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,BENIGN,0,107925,1356221,True,benign
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,Web Attack - Brute Force,1,1028,0,False,unseen_attack
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,Web Attack - Sql Injection,1,12,0,False,unseen_attack
+Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,Web Attack - XSS,1,448,0,False,unseen_attack
+Tuesday-WorkingHours.pcap_ISCX.csv,BENIGN,0,280485,1183661,True,benign
+Tuesday-WorkingHours.pcap_ISCX.csv,FTP-Patator,1,4191,0,False,unseen_attack
+Tuesday-WorkingHours.pcap_ISCX.csv,SSH-Patator,1,2259,0,False,unseen_attack
+Wednesday-workingHours.pcap_ISCX.csv,BENIGN,0,277077,1187069,True,benign
+Wednesday-workingHours.pcap_ISCX.csv,DoS GoldenEye,1,7224,0,False,unseen_attack
+Wednesday-workingHours.pcap_ISCX.csv,DoS Hulk,1,120769,0,False,unseen_attack
+Wednesday-workingHours.pcap_ISCX.csv,DoS Slowhttptest,1,3685,0,False,unseen_attack
+Wednesday-workingHours.pcap_ISCX.csv,DoS slowloris,1,3728,0,False,unseen_attack
+Wednesday-workingHours.pcap_ISCX.csv,Heartbleed,1,5,0,False,unseen_attack
