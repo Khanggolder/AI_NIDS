@@ -1,0 +1,4 @@
+﻿fold_index,holdout_source,Label,BinaryLabel,coverage_type,rows,predicted_benign_rows,predicted_attack_rows,correct_rows,error_rows,attack_detection_rate,benign_false_positive_rate
+7,Tuesday-WorkingHours.pcap_ISCX.csv,BENIGN,0,benign,280485,280326,159,280326,159,,0.000566875233969731
+7,Tuesday-WorkingHours.pcap_ISCX.csv,FTP-Patator,1,unseen_attack,4191,4190,1,1,4190,0.00023860653781913624,
+7,Tuesday-WorkingHours.pcap_ISCX.csv,SSH-Patator,1,unseen_attack,2259,2247,12,12,2247,0.005312084993359893,

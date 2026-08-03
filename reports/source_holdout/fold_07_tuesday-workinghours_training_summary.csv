@@ -1,0 +1,4 @@
+﻿fold_index,holdout_source,scope,rows,benign_rows,attack_rows,benign_percentage,attack_percentage
+7,Tuesday-WorkingHours.pcap_ISCX.csv,remaining_train,1474607,1183661,290946,80.26959047393645,19.730409526063557
+7,Tuesday-WorkingHours.pcap_ISCX.csv,sampled_train,500000,401348,98652,80.2696,19.7304
+7,Tuesday-WorkingHours.pcap_ISCX.csv,holdout,286935,280485,6450,97.75210413508286,2.2478958649171417
