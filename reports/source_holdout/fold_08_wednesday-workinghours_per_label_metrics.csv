@@ -1,0 +1,7 @@
+﻿fold_index,holdout_source,Label,BinaryLabel,coverage_type,rows,predicted_benign_rows,predicted_attack_rows,correct_rows,error_rows,attack_detection_rate,benign_false_positive_rate
+8,Wednesday-workingHours.pcap_ISCX.csv,BENIGN,0,benign,277077,277061,16,277061,16,,5.774568080353115e-05
+8,Wednesday-workingHours.pcap_ISCX.csv,DoS GoldenEye,1,unseen_attack,7224,6545,679,679,6545,0.0939922480620155,
+8,Wednesday-workingHours.pcap_ISCX.csv,DoS Hulk,1,unseen_attack,120769,118630,2139,2139,118630,0.01771149881178117,
+8,Wednesday-workingHours.pcap_ISCX.csv,DoS Slowhttptest,1,unseen_attack,3685,3682,3,3,3682,0.0008141112618724559,
+8,Wednesday-workingHours.pcap_ISCX.csv,DoS slowloris,1,unseen_attack,3728,3713,15,15,3713,0.004023605150214592,
+8,Wednesday-workingHours.pcap_ISCX.csv,Heartbleed,1,unseen_attack,5,5,0,0,5,0.0,
