@@ -122,6 +122,46 @@ def require_float(value: Any, name: str) -> float:
     return float(number)
 
 
+def parse_bool(value: Any, name: str) -> bool:
+    """Parse boolean ro rang, khong dung astype(bool) tren chuoi."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (np.bool_,)):
+        return bool(value)
+    if isinstance(value, (int, np.integer)) and value in (0, 1):
+        return bool(value)
+    if isinstance(value, (float, np.floating)) and value in (0.0, 1.0):
+        return bool(int(value))
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized == "true":
+            return True
+        if normalized == "false":
+            return False
+        if normalized == "1":
+            return True
+        if normalized == "0":
+            return False
+    raise ValueError(f"{name} khong phai boolean hop le: {value!r}")
+
+
+def require_nonnegative_int(value: Any, name: str) -> int:
+    """Lay so nguyen khong am."""
+    number = require_int(value, name)
+    if number < 0:
+        raise ValueError(f"{name} phai khong am, hien la {number}.")
+    return number
+
+
+def require_rate_close(actual: Any, expected: float, name: str) -> None:
+    """Kiem tra rate voi tolerance chat."""
+    if pd.isna(actual):
+        raise ValueError(f"{name} khong duoc NaN.")
+    value = require_float(actual, name)
+    if not math.isclose(value, expected, rel_tol=1e-10, abs_tol=1e-12):
+        raise ValueError(f"{name}={value} khong khop expected={expected}.")
+
+
 def safe_divide(numerator: float, denominator: float) -> float:
     """Chia an toan, tra NaN neu mau bang 0."""
     return float(numerator / denominator) if denominator else float("nan")
@@ -209,10 +249,234 @@ def load_source_inputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.D
     return fold_plan, coverage, source_summary, random_metrics
 
 
+def find_fold_plan_row(fold_plan: pd.DataFrame, holdout_source: str, fold_index: int) -> pd.Series:
+    """Tim fold plan theo holdout_source, khong phu thuoc thu tu CSV."""
+    matches = fold_plan[fold_plan["holdout_source"].astype(str) == holdout_source]
+    if len(matches) != 1:
+        raise ValueError(
+            f"Fold {fold_index}: holdout_source {holdout_source!r} phai co dung 1 dong "
+            f"trong fold plan, hien co {len(matches)}."
+        )
+    return matches.iloc[0]
+
+
+def validate_supports_binary_metrics(
+    metrics_row: dict[str, Any],
+    fold_plan_row: pd.Series,
+    fold_index: int,
+) -> bool:
+    """Kiem tra supports_binary_metrics bang parser boolean ro rang."""
+    metrics_value = parse_bool(metrics_row["supports_binary_metrics"], f"fold {fold_index} metrics supports_binary_metrics")
+    plan_value = parse_bool(fold_plan_row["supports_binary_metrics"], f"fold {fold_index} fold plan supports_binary_metrics")
+    holdout_attack_rows = require_int(fold_plan_row["holdout_attack_rows"], "fold_plan holdout_attack_rows")
+    expected = holdout_attack_rows > 0
+    if metrics_value != plan_value:
+        raise ValueError(f"Fold {fold_index}: supports_binary_metrics khong khop metrics/fold plan.")
+    if metrics_value != expected:
+        raise ValueError(
+            f"Fold {fold_index}: supports_binary_metrics phai bang holdout_attack_rows > 0."
+        )
+    holdout_source = str(fold_plan_row["holdout_source"])
+    if holdout_source == "Monday-WorkingHours.pcap_ISCX.csv" and metrics_value:
+        raise ValueError("Fold Monday phai co supports_binary_metrics=false.")
+    if holdout_source != "Monday-WorkingHours.pcap_ISCX.csv" and not metrics_value:
+        raise ValueError(f"Fold {fold_index} mixed phai co supports_binary_metrics=true.")
+    return metrics_value
+
+
+def validate_metadata_fields(
+    metadata: dict[str, Any],
+    fold_index: int,
+    holdout_source: str,
+    metric_row: dict[str, Any],
+) -> None:
+    """Kiem tra metadata flags va cac field neu ton tai."""
+    for flag in METADATA_FALSE_FLAGS:
+        if flag not in metadata:
+            raise ValueError(f"Fold {fold_index} metadata thieu flag {flag}.")
+        if metadata.get(flag) is not False:
+            raise ValueError(f"Fold {fold_index} metadata flag {flag} phai false.")
+
+    if "fold_index" in metadata and require_int(metadata["fold_index"], "metadata fold_index") != fold_index:
+        raise ValueError(f"Fold {fold_index}: metadata fold_index khong khop.")
+    if "holdout_source" in metadata and str(metadata["holdout_source"]) != holdout_source:
+        raise ValueError(f"Fold {fold_index}: metadata holdout_source khong khop.")
+    if "threshold" in metadata and not math.isclose(
+        require_float(metadata["threshold"], "metadata threshold"), THRESHOLD, abs_tol=1e-12
+    ):
+        raise ValueError(f"Fold {fold_index}: metadata threshold khong bang 0.5.")
+    if "train_sample_rows" in metadata and require_int(metadata["train_sample_rows"], "metadata train_sample_rows") != TRAIN_SAMPLE_ROWS:
+        raise ValueError(f"Fold {fold_index}: metadata train_sample_rows khong bang 500000.")
+    if "train_sample_size" in metadata and require_int(metadata["train_sample_size"], "metadata train_sample_size") != TRAIN_SAMPLE_ROWS:
+        raise ValueError(f"Fold {fold_index}: metadata train_sample_size khong bang 500000.")
+    if "holdout_rows" in metadata and require_int(metadata["holdout_rows"], "metadata holdout_rows") != require_int(metric_row["holdout_rows"], "metrics holdout_rows"):
+        raise ValueError(f"Fold {fold_index}: metadata holdout_rows khong khop metrics.")
+    if "holdout_counts" in metadata:
+        holdout_counts = metadata["holdout_counts"]
+        if require_int(holdout_counts.get("rows"), "metadata holdout_counts rows") != require_int(metric_row["holdout_rows"], "metrics holdout_rows"):
+            raise ValueError(f"Fold {fold_index}: metadata holdout_counts rows khong khop.")
+
+
+def validate_per_label_against_coverage(
+    per_label: pd.DataFrame,
+    coverage: pd.DataFrame,
+    holdout_source: str,
+    fold_index: int,
+) -> None:
+    """Doi chieu per-label report voi source_holdout_label_coverage.csv."""
+    key_columns = ["holdout_source", "Label", "BinaryLabel"]
+    if per_label[key_columns].duplicated().any():
+        raise ValueError(f"Fold {fold_index}: per-label bi trung khoa {key_columns}.")
+    coverage_subset = coverage[coverage["holdout_source"].astype(str) == holdout_source].copy()
+    if coverage_subset.empty:
+        raise ValueError(f"Fold {fold_index}: coverage khong co holdout_source {holdout_source!r}.")
+    if coverage_subset[key_columns].duplicated().any():
+        raise ValueError(f"Fold {fold_index}: coverage bi trung khoa {key_columns}.")
+
+    actual_keys = {
+        (str(row["holdout_source"]), str(row["Label"]), require_int(row["BinaryLabel"], "per-label BinaryLabel"))
+        for _, row in per_label.iterrows()
+    }
+    expected_keys = {
+        (str(row["holdout_source"]), str(row["Label"]), require_int(row["BinaryLabel"], "coverage BinaryLabel"))
+        for _, row in coverage_subset.iterrows()
+    }
+    missing = sorted(expected_keys - actual_keys)
+    extra = sorted(actual_keys - expected_keys)
+    if missing:
+        raise ValueError(f"Fold {fold_index}: per-label thieu label so voi coverage: {missing}")
+    if extra:
+        raise ValueError(f"Fold {fold_index}: per-label co label thua so voi coverage: {extra}")
+
+    coverage_lookup: dict[tuple[str, int], tuple[int, str]] = {}
+    for _, row in coverage_subset.iterrows():
+        label = str(row["Label"])
+        binary_label = require_int(row["BinaryLabel"], "coverage BinaryLabel")
+        if binary_label not in (0, 1):
+            raise ValueError(f"Fold {fold_index}: coverage BinaryLabel ngoai 0/1.")
+        coverage_type = str(row["coverage_type"])
+        coverage_lookup[(label, binary_label)] = (
+            require_int(row["holdout_rows"], "coverage holdout_rows"),
+            coverage_type,
+        )
+
+    for _, row in per_label.iterrows():
+        label = str(row["Label"])
+        binary_label = require_int(row["BinaryLabel"], "per-label BinaryLabel")
+        if binary_label not in (0, 1):
+            raise ValueError(f"Fold {fold_index}: per-label BinaryLabel ngoai 0/1.")
+        expected_rows, expected_coverage_type = coverage_lookup[(label, binary_label)]
+        rows = require_int(row["rows"], "per-label rows")
+        if rows != expected_rows:
+            raise ValueError(f"Fold {fold_index}: rows cua {(label, binary_label)} khong khop coverage.")
+        if str(row["coverage_type"]) != expected_coverage_type:
+            raise ValueError(f"Fold {fold_index}: coverage_type cua {(label, binary_label)} khong khop.")
+        if label == "BENIGN" and expected_coverage_type != "benign":
+            raise ValueError(f"Fold {fold_index}: BENIGN phai co coverage_type=benign.")
+        if binary_label == 1 and expected_coverage_type != "unseen_attack":
+            raise ValueError(f"Fold {fold_index}: attack label {label!r} phai unseen_attack.")
+
+
+def validate_per_label_rows(
+    per_label: pd.DataFrame,
+    metric_row: dict[str, Any],
+    fold_index: int,
+) -> None:
+    """Kiem tra tung dong per-label va tong predicted counts theo BinaryLabel."""
+    totals = {
+        0: {"predicted_benign_rows": 0, "predicted_attack_rows": 0},
+        1: {"predicted_benign_rows": 0, "predicted_attack_rows": 0},
+    }
+    for _, row in per_label.iterrows():
+        label = str(row["Label"])
+        binary_label = require_int(row["BinaryLabel"], f"fold {fold_index} BinaryLabel {label}")
+        rows = require_nonnegative_int(row["rows"], f"fold {fold_index} rows {label}")
+        predicted_benign = require_nonnegative_int(row["predicted_benign_rows"], f"fold {fold_index} predicted_benign {label}")
+        predicted_attack = require_nonnegative_int(row["predicted_attack_rows"], f"fold {fold_index} predicted_attack {label}")
+        correct = require_nonnegative_int(row["correct_rows"], f"fold {fold_index} correct {label}")
+        error = require_nonnegative_int(row["error_rows"], f"fold {fold_index} error {label}")
+        if rows <= 0:
+            raise ValueError(f"Fold {fold_index}: rows cua {label!r} phai > 0.")
+        if predicted_benign + predicted_attack != rows:
+            raise ValueError(f"Fold {fold_index}: predicted counts cua {label!r} khong bang rows.")
+        if correct + error != rows:
+            raise ValueError(f"Fold {fold_index}: correct/error cua {label!r} khong bang rows.")
+        if binary_label == 1:
+            if correct != predicted_attack or error != predicted_benign:
+                raise ValueError(f"Fold {fold_index}: attack label {label!r} correct/error khong khop prediction.")
+            require_rate_close(row["attack_detection_rate"], predicted_attack / rows, f"fold {fold_index} attack_detection_rate {label}")
+            if not pd.isna(row["benign_false_positive_rate"]):
+                raise ValueError(f"Fold {fold_index}: attack label {label!r} benign_false_positive_rate phai NaN.")
+        elif binary_label == 0:
+            if correct != predicted_benign or error != predicted_attack:
+                raise ValueError(f"Fold {fold_index}: benign label {label!r} correct/error khong khop prediction.")
+            require_rate_close(row["benign_false_positive_rate"], predicted_attack / rows, f"fold {fold_index} benign_false_positive_rate {label}")
+            if not pd.isna(row["attack_detection_rate"]):
+                raise ValueError(f"Fold {fold_index}: benign label {label!r} attack_detection_rate phai NaN.")
+        else:
+            raise ValueError(f"Fold {fold_index}: BinaryLabel ngoai 0/1.")
+        totals[binary_label]["predicted_benign_rows"] += predicted_benign
+        totals[binary_label]["predicted_attack_rows"] += predicted_attack
+
+    if totals[0]["predicted_benign_rows"] != require_int(metric_row["TN"], "TN"):
+        raise ValueError(f"Fold {fold_index}: per-label benign predicted_benign khong khop TN.")
+    if totals[0]["predicted_attack_rows"] != require_int(metric_row["FP"], "FP"):
+        raise ValueError(f"Fold {fold_index}: per-label benign predicted_attack khong khop FP.")
+    if totals[1]["predicted_benign_rows"] != require_int(metric_row["FN"], "FN"):
+        raise ValueError(f"Fold {fold_index}: per-label attack predicted_benign khong khop FN.")
+    if totals[1]["predicted_attack_rows"] != require_int(metric_row["TP"], "TP"):
+        raise ValueError(f"Fold {fold_index}: per-label attack predicted_attack khong khop TP.")
+
+
+def validate_training_summary(
+    training_summary: pd.DataFrame,
+    fold_plan_row: pd.Series,
+    holdout_source: str,
+    fold_index: int,
+) -> None:
+    """Kiem tra ba scope trong training summary."""
+    scopes = training_summary["scope"].astype(str).tolist()
+    expected_scopes = {"remaining_train", "sampled_train", "holdout"}
+    if set(scopes) != expected_scopes or len(scopes) != 3:
+        raise ValueError(f"Fold {fold_index}: training_summary phai co dung 3 scope {expected_scopes}.")
+    if training_summary["scope"].duplicated().any():
+        raise ValueError(f"Fold {fold_index}: training_summary co scope trung.")
+    if set(training_summary["holdout_source"].astype(str)) != {holdout_source}:
+        raise ValueError(f"Fold {fold_index}: training_summary holdout_source khong khop.")
+
+    for _, row in training_summary.iterrows():
+        scope = str(row["scope"])
+        rows = require_nonnegative_int(row["rows"], f"fold {fold_index} {scope} rows")
+        benign = require_nonnegative_int(row["benign_rows"], f"fold {fold_index} {scope} benign")
+        attack = require_nonnegative_int(row["attack_rows"], f"fold {fold_index} {scope} attack")
+        if rows != benign + attack:
+            raise ValueError(f"Fold {fold_index}: {scope} rows khong bang benign+attack.")
+
+    remaining = training_summary[training_summary["scope"] == "remaining_train"].iloc[0]
+    sampled = training_summary[training_summary["scope"] == "sampled_train"].iloc[0]
+    holdout = training_summary[training_summary["scope"] == "holdout"].iloc[0]
+    for scope_row, prefix in [(remaining, "remaining"), (holdout, "holdout")]:
+        if require_int(scope_row["rows"], f"{prefix} rows") != require_int(fold_plan_row[f"{prefix if prefix == 'holdout' else 'remaining_train'}_rows"], f"fold plan {prefix} rows"):
+            raise ValueError(f"Fold {fold_index}: {prefix} rows khong khop fold plan.")
+    if require_int(remaining["benign_rows"], "remaining benign") != require_int(fold_plan_row["remaining_benign_rows"], "fold plan remaining benign"):
+        raise ValueError(f"Fold {fold_index}: remaining benign khong khop fold plan.")
+    if require_int(remaining["attack_rows"], "remaining attack") != require_int(fold_plan_row["remaining_attack_rows"], "fold plan remaining attack"):
+        raise ValueError(f"Fold {fold_index}: remaining attack khong khop fold plan.")
+    if require_int(holdout["benign_rows"], "holdout benign") != require_int(fold_plan_row["holdout_benign_rows"], "fold plan holdout benign"):
+        raise ValueError(f"Fold {fold_index}: holdout benign khong khop fold plan.")
+    if require_int(holdout["attack_rows"], "holdout attack") != require_int(fold_plan_row["holdout_attack_rows"], "fold plan holdout attack"):
+        raise ValueError(f"Fold {fold_index}: holdout attack khong khop fold plan.")
+    if require_int(sampled["rows"], "sampled rows") != TRAIN_SAMPLE_ROWS:
+        raise ValueError(f"Fold {fold_index}: sampled_train rows khong bang 500000.")
+    if require_int(sampled["benign_rows"], "sampled benign") <= 0 or require_int(sampled["attack_rows"], "sampled attack") <= 0:
+        raise ValueError(f"Fold {fold_index}: sampled_train phai co ca benign va attack.")
+
+
 def load_one_fold(
     fold_index: int,
     paths: dict[str, dict[int, Path]],
-    fold_plan_row: pd.Series,
+    fold_plan: pd.DataFrame,
+    coverage: pd.DataFrame,
 ) -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame]:
     """Doc va kiem tra mot fold tu 5 artifact."""
     metrics = read_csv(paths["metrics"][fold_index], [
@@ -249,6 +513,9 @@ def load_one_fold(
     row = metrics.iloc[0].to_dict()
     if require_int(row["fold_index"], "metrics fold_index") != fold_index:
         raise ValueError(f"fold_index trong metrics khong khop file fold {fold_index}.")
+    holdout_source = str(row["holdout_source"])
+    fold_plan_row = find_fold_plan_row(fold_plan, holdout_source, fold_index)
+    supports_binary_metrics = validate_supports_binary_metrics(row, fold_plan_row, fold_index)
 
     confusion = read_csv(paths["confusion"][fold_index], [
         "fold_index",
@@ -287,20 +554,10 @@ def load_one_fold(
     ])
 
     metadata = json.loads(paths["metadata"][fold_index].read_text(encoding="utf-8"))
-    for flag in METADATA_FALSE_FLAGS:
-        if metadata.get(flag) is not False:
-            raise ValueError(f"Fold {fold_index} metadata flag {flag} phai false.")
-    if not math.isclose(float(metadata.get("threshold")), THRESHOLD, abs_tol=1e-12):
-        raise ValueError(f"Fold {fold_index} metadata threshold khong bang 0.5.")
+    validate_metadata_fields(metadata, fold_index, holdout_source, row)
 
-    holdout_source = str(fold_plan_row["holdout_source"])
-    if str(row["holdout_source"]) != holdout_source:
-        raise ValueError(f"Fold {fold_index} holdout_source khong khop fold plan.")
     if str(cm["holdout_source"]) != holdout_source:
-        raise ValueError(f"Fold {fold_index} confusion holdout_source khong khop.")
-    if metadata.get("holdout_source") != holdout_source:
-        raise ValueError(f"Fold {fold_index} metadata holdout_source khong khop.")
-
+        raise ValueError(f"Fold {fold_index} confusion holdout_source khong khop metrics.")
     if not math.isclose(require_float(row["threshold"], "threshold"), THRESHOLD, abs_tol=1e-12):
         raise ValueError(f"Fold {fold_index} metrics threshold khong bang 0.5.")
     if require_int(row["train_sample_rows"], "train_sample_rows") != TRAIN_SAMPLE_ROWS:
@@ -323,16 +580,16 @@ def load_one_fold(
 
     if int(per_label["rows"].sum()) != holdout_rows:
         raise ValueError(f"Fold {fold_index} per-label rows khong bang holdout_rows.")
-    if per_label[["fold_index", "holdout_source", "Label", "BinaryLabel"]].duplicated().any():
-        raise ValueError(f"Fold {fold_index} per-label bi trung khoa.")
+    if set(per_label["holdout_source"].astype(str)) != {holdout_source}:
+        raise ValueError(f"Fold {fold_index} per-label holdout_source khong khop metrics.")
+    if set(per_label["fold_index"].astype(int)) != {fold_index}:
+        raise ValueError(f"Fold {fold_index} per-label fold_index khong khop.")
 
-    scopes = set(training_summary["scope"])
-    if scopes != {"remaining_train", "sampled_train", "holdout"}:
-        raise ValueError(f"Fold {fold_index} training_summary thieu scope: {scopes}")
-    holdout_scope = training_summary[training_summary["scope"] == "holdout"].iloc[0]
-    if require_int(holdout_scope["rows"], "summary holdout rows") != holdout_rows:
-        raise ValueError(f"Fold {fold_index} training_summary holdout rows khong khop.")
+    validate_per_label_against_coverage(per_label, coverage, holdout_source, fold_index)
+    validate_per_label_rows(per_label, row, fold_index)
+    validate_training_summary(training_summary, fold_plan_row, holdout_source, fold_index)
 
+    row["supports_binary_metrics"] = supports_binary_metrics
     row["holdout_benign_rows"] = expected_benign
     row["holdout_attack_rows"] = expected_attack
     return row, per_label, training_summary
@@ -340,6 +597,7 @@ def load_one_fold(
 
 def load_all_folds(
     fold_plan: pd.DataFrame,
+    coverage: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Load va validate toan bo 8 fold."""
     paths = {
@@ -352,11 +610,16 @@ def load_all_folds(
     rows: list[dict[str, Any]] = []
     per_label_parts: list[pd.DataFrame] = []
     training_parts: list[pd.DataFrame] = []
+    seen_fold_indices: set[int] = set()
     for fold_index in range(1, EXPECTED_FOLD_COUNT + 1):
+        if fold_index in seen_fold_indices:
+            raise ValueError(f"fold_index {fold_index} bi trung.")
+        seen_fold_indices.add(fold_index)
         row, per_label, training_summary = load_one_fold(
             fold_index,
             paths,
-            fold_plan.iloc[fold_index - 1],
+            fold_plan,
+            coverage,
         )
         rows.append(row)
         per_label_parts.append(per_label)
@@ -367,6 +630,8 @@ def load_all_folds(
     training_summary = pd.concat(training_parts, ignore_index=True)
     if set(fold_metrics["fold_index"].astype(int)) != set(range(1, EXPECTED_FOLD_COUNT + 1)):
         raise ValueError("Moi fold_index 1-8 phai xuat hien dung mot lan.")
+    if fold_metrics["holdout_source"].duplicated().any():
+        raise ValueError("holdout_source cua cac fold khong duoc trung.")
     return fold_metrics, per_label, training_summary
 
 
@@ -397,7 +662,7 @@ def build_aggregate_metrics(fold_summary: pd.DataFrame) -> pd.DataFrame:
     total_rows = int(fold_summary["holdout_rows"].sum())
     total_benign = int(fold_summary["holdout_benign_rows"].sum())
     total_attack = int(fold_summary["holdout_attack_rows"].sum())
-    mixed = fold_summary[fold_summary["supports_binary_metrics"].astype(bool)].copy()
+    mixed = fold_summary[fold_summary["supports_binary_metrics"] == True].copy()
 
     micro_precision = safe_divide(total_tp, total_tp + total_fp)
     micro_recall = safe_divide(total_tp, total_tp + total_fn)
@@ -456,7 +721,18 @@ def validate_global_coverage(
     per_label: pd.DataFrame,
     source_summary: pd.DataFrame,
 ) -> None:
-    """Kiem tra 8 fold phu toan bo train dung mot lan."""
+    """Kiem tra 8 fold phu toan bo train dung mot lan va source summary."""
+    if source_summary["SourceFile"].duplicated().any():
+        duplicates = sorted(source_summary.loc[source_summary["SourceFile"].duplicated(), "SourceFile"].astype(str).tolist())
+        raise ValueError(f"train_source_summary co SourceFile trung: {duplicates}")
+
+    for _, row in source_summary.iterrows():
+        rows = require_nonnegative_int(row["rows"], f"source rows {row['SourceFile']}")
+        benign = require_nonnegative_int(row["benign_rows"], f"source benign {row['SourceFile']}")
+        attack = require_nonnegative_int(row["attack_rows"], f"source attack {row['SourceFile']}")
+        if rows != benign + attack:
+            raise ValueError(f"SourceFile {row['SourceFile']} co rows != benign_rows + attack_rows.")
+
     train_rows = int(source_summary["rows"].sum())
     if train_rows != 1_761_542:
         raise ValueError(f"Tong train rows khong phai 1,761,542: {train_rows}")
@@ -470,10 +746,17 @@ def validate_global_coverage(
     if int(per_label["rows"].sum()) != train_rows:
         raise ValueError("Tong per-label rows khong bang train rows.")
 
-    fold_sources = set(fold_summary["holdout_source"])
-    source_sources = set(source_summary["SourceFile"])
+    fold_sources = set(fold_summary["holdout_source"].astype(str))
+    source_sources = set(source_summary["SourceFile"].astype(str))
     if fold_sources != source_sources:
         raise ValueError("Tap SourceFile cua 8 holdout fold khong khop train_source_summary.")
+
+    supports = fold_summary["supports_binary_metrics"].map(lambda value: parse_bool(value, "fold_summary supports_binary_metrics"))
+    if int(supports.sum()) != 7:
+        raise ValueError("Phai co 7 mixed folds supports_binary_metrics=true.")
+    monday = fold_summary[fold_summary["holdout_source"] == "Monday-WorkingHours.pcap_ISCX.csv"]
+    if len(monday) != 1 or parse_bool(monday.iloc[0]["supports_binary_metrics"], "Monday supports_binary_metrics"):
+        raise ValueError("Fold Monday phai la benign-only voi supports_binary_metrics=false.")
 
     unseen_attack_rows = int(
         per_label[
@@ -482,7 +765,7 @@ def validate_global_coverage(
         ]["rows"].sum()
     )
     mixed_attack_rows = int(
-        fold_summary[fold_summary["supports_binary_metrics"].astype(bool)]["holdout_attack_rows"].sum()
+        fold_summary[fold_summary["supports_binary_metrics"] == True]["holdout_attack_rows"].sum()
     )
     if unseen_attack_rows != mixed_attack_rows:
         raise ValueError("Tong unseen attack rows khong bang attack rows cua 7 mixed folds.")
@@ -542,6 +825,9 @@ def build_random_comparison(
     if len(random_metrics) != 1:
         raise ValueError("hgb_validation_metrics.csv phai co dung 1 dong.")
     random = random_metrics.iloc[0]
+    model_name = str(random["model"]).lower()
+    if "hgb" not in model_name and "hist_gradient_boosting" not in model_name and "histgradient" not in model_name:
+        raise ValueError(f"hgb_validation_metrics.csv khong phai HGB/HistGradientBoosting: {random['model']!r}")
     agg = aggregate.iloc[0]
     rows = [
         {
@@ -1010,7 +1296,7 @@ def print_summary(
 def main() -> None:
     """Entry point."""
     fold_plan, coverage, source_summary, random_metrics = load_source_inputs()
-    fold_metrics, per_label, _training_summary = load_all_folds(fold_plan)
+    fold_metrics, per_label, _training_summary = load_all_folds(fold_plan, coverage)
     fold_summary = build_fold_summary(fold_metrics)
     per_label_summary = build_per_label_summary(per_label)
     validate_global_coverage(fold_summary, per_label_summary, source_summary)
