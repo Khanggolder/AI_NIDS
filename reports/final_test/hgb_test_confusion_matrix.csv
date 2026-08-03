@@ -1,0 +1,2 @@
+﻿model,evaluation,threshold,TN,FP,FN,TP,test_rows
+HistGradientBoostingClassifier,final_locked_test,0.5,313622,124,104,63624,377474
