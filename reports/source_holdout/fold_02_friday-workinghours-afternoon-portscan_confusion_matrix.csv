@@ -1,0 +1,2 @@
+﻿fold_index,holdout_source,TN,FP,FN,TP,holdout_rows
+2,Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,84591,385,62678,377,148031
