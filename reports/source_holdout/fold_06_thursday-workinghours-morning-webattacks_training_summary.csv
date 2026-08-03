@@ -1,0 +1,4 @@
+﻿fold_index,holdout_source,scope,rows,benign_rows,attack_rows,benign_percentage,attack_percentage
+6,Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,remaining_train,1652129,1356221,295908,82.08929205891307,17.910707941086926
+6,Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,sampled_train,500000,410446,89554,82.08919999999999,17.9108
+6,Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,holdout,109413,107925,1488,98.64001535466535,1.3599846453346494

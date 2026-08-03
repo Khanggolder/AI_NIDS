@@ -1,0 +1,5 @@
+﻿fold_index,holdout_source,Label,BinaryLabel,coverage_type,rows,predicted_benign_rows,predicted_attack_rows,correct_rows,error_rows,attack_detection_rate,benign_false_positive_rate
+6,Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,BENIGN,0,benign,107925,107890,35,107890,35,,0.0003242992819087329
+6,Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,Web Attack - Brute Force,1,unseen_attack,1028,202,826,826,202,0.8035019455252919,
+6,Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,Web Attack - Sql Injection,1,unseen_attack,12,9,3,3,9,0.25,
+6,Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,Web Attack - XSS,1,unseen_attack,448,51,397,397,51,0.8861607142857143,

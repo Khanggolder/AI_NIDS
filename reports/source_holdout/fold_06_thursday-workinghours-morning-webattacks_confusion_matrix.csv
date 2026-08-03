@@ -1,0 +1,2 @@
+﻿fold_index,holdout_source,TN,FP,FN,TP,holdout_rows
+6,Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,107890,35,262,1226,109413
