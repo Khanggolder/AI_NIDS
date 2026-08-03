@@ -1,0 +1,3 @@
+﻿fold_index,holdout_source,Label,BinaryLabel,coverage_type,rows,predicted_benign_rows,predicted_attack_rows,correct_rows,error_rows,attack_detection_rate,benign_false_positive_rate
+5,Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,BENIGN,0,benign,171233,155676,15557,155676,15557,,0.0908528145859735
+5,Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,Infiltration,1,unseen_attack,25,25,0,0,25,0.0,
