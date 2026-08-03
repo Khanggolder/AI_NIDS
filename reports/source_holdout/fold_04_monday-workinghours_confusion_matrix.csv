@@ -1,0 +1,2 @@
+﻿fold_index,holdout_source,TN,FP,FN,TP,holdout_rows
+4,Monday-WorkingHours.pcap_ISCX.csv,351310,99,0,0,351409
