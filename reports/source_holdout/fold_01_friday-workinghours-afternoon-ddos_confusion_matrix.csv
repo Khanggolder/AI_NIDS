@@ -1,0 +1,2 @@
+﻿fold_index,holdout_source,TN,FP,FN,TP,holdout_rows
+1,Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,66324,42,33006,56602,155974
