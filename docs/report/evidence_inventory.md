@@ -45,18 +45,15 @@ Trạng thái chỉ dùng `AVAILABLE`, `PARTIAL`, `MISSING`. `AVAILABLE` nghĩa 
 | EV-039 | Sơ đồ triển khai NIDS live | README nêu chức năng dự kiến; không có code triển khai NIDS realtime/Streamlit hoàn chỉnh. | `README.md` | Chức năng dự kiến | Không có script triển khai | `5807aa1` | Chương 5 | PARTIAL |
 | EV-040 | Đánh giá dataset ngoài hoặc traffic trực tiếp | Không có report dataset ngoài/live traffic. | Không có | Không có | Không có | Không có | Chương 5, Kết luận | MISSING |
 
-| EV-041 | Tài liệu học thuật bên ngoài | Can chung minh IDS/NIDS, CICIDS2017, Logistic Regression/SGD, HistGradientBoosting va metrics bang academic references. | Chua thu thap. | Chua co | Chua co | Chua co | Chuong 1 va References | MISSING |
+| EV-041 | Tài liệu học thuật bên ngoài cho IDS/NIDS, CICIDS2017, SGD Logistic, Gradient Boosting, HistGradientBoosting và metric đánh giá | Đã chốt tám nguồn học thuật/kỹ thuật chính thức trong `docs/report/reference_plan.md`. | `docs/report/reference_plan.md` | Danh sách [1]-[8] và bản đồ nguồn theo nội dung. | Khong co. | Chua commit. | Phần mở đầu, Chương 1-5 và Tài liệu tham khảo | AVAILABLE |
+
 ## Tóm tắt trạng thái evidence
 
-- AVAILABLE: 36
+- AVAILABLE: 37
 - PARTIAL: 2
-- MISSING: 3
+- MISSING: 2
 
 ## Phần còn thiếu minh chứng
 
-- Hình sơ đồ vật lý/lab cần tự vẽ như sơ đồ thiết kế, không phải số liệu thực nghiệm.
-- Hình confusion matrix final test có CSV nguồn nhưng chưa có PNG riêng.
-- Sơ đồ triển khai NIDS live chỉ là đề xuất vì project hiện chưa có triển khai realtime/Streamlit hoàn chỉnh.
-- Chưa có đánh giá dataset ngoài hoặc traffic trực tiếp.
-
-- EV-041: Can bo sung academic references ben ngoai; internal code/artifacts khong thay the tai lieu hoc thuat.
+- Sơ đồ vật lý/lab cần tạo.
+- Dataset ngoài hoặc live traffic chưa được đánh giá.
