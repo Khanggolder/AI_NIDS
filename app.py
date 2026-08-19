@@ -210,9 +210,9 @@ def _show_sample_summary(sample: pd.DataFrame) -> None:
 def _result_style(row: pd.Series) -> list[str]:
     status = row["Kết quả"]
     colors = {
-        "Đúng": "background-color: #e7f1eb",
-        "False Positive": "background-color: #f8eedc",
-        "False Negative": "background-color: #f5e2e2",
+        "Đúng": "background-color: #e7f1eb; color: #111827",
+        "False Positive": "background-color: #f8eedc; color: #111827",
+        "False Negative": "background-color: #f5e2e2; color: #111827",
     }
     return [colors.get(status, "") for _ in row]
 
