@@ -28,6 +28,6 @@ CICIDS2017.
 - Python
 - Pandas
 - Scikit-learn
-- XGBoost
-- SHAP
+- HGB
+- SGD
 - Streamlit

@@ -300,6 +300,7 @@ def render_prediction_page() -> None:
             st.session_state["sample_label"] = label
             st.session_state["sample_count"] = 20
             st.session_state.pop("demo_sample", None)
+            st.session_state.pop("demo_sample_signature", None)
             st.session_state.pop("demo_prediction", None)
     st.caption(
         "Bot được chọn vì báo cáo per-label final test cho thấy đây là nguồn "
@@ -351,7 +352,10 @@ def render_prediction_page() -> None:
 
     if load_clicked or predict_clicked:
         try:
-            if st.session_state.get("demo_sample_signature") != signature:
+            if (
+                st.session_state.get("demo_sample_signature") != signature
+                or "demo_sample" not in st.session_state
+            ):
                 sample = _load_sample_for_controls(features, mode, label, count, seed)
                 st.session_state["demo_sample"] = sample
                 st.session_state["demo_sample_signature"] = signature
